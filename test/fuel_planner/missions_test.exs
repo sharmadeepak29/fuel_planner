@@ -39,6 +39,13 @@ defmodule FuelPlanner.MissionsTest do
       end
     end
 
+    test "rejects a Flight Path with no Steps" do
+      changeset =
+        Missions.change_mission(%{"equipment_mass" => "1000", "steps_drop" => ["0"]})
+
+      assert %{steps: ["add at least one Step"]} = errors_on(changeset)
+    end
+
     test "rejects Steps with missing or unknown Maneuvers and Planets" do
       changeset =
         Missions.change_mission(%{

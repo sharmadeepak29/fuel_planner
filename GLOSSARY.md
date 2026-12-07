@@ -4,6 +4,10 @@ Calculates how much fuel a spacecraft needs to fly a sequence of launches and la
 
 ## Mission
 
+**Mission**:
+A spacecraft's Equipment Mass together with the Flight Path it will fly; the thing fuel is planned for.
+_Avoid_: Trip, journey, flight plan
+
 **Flight Path**:
 The ordered sequence of Steps a spacecraft performs, first to last.
 _Avoid_: Route, itinerary, sequence of actions

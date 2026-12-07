@@ -21,6 +21,11 @@ defmodule FuelPlanner.FlightPath do
   @spec maneuvers() :: [maneuver()]
   def maneuvers, do: [:launch, :land]
 
+  @doc "Human-readable name of a Maneuver."
+  @spec maneuver_name(maneuver()) :: String.t()
+  def maneuver_name(:launch), do: "Launch"
+  def maneuver_name(:land), do: "Land"
+
   @doc """
   Checks whether a Flight Path is continuous.
 

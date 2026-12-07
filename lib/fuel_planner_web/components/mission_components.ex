@@ -15,7 +15,7 @@ defmodule FuelPlannerWeb.MissionComponents do
   """
   attr :step, Phoenix.HTML.Form, required: true, doc: "the Step's nested form"
   attr :form_name, :string, required: true, doc: "the parent form's name, e.g. \"mission\""
-  attr :fuel, :integer, default: nil, doc: "the Step's Fuel Requirement, if known"
+  attr :fuel_requirement, :integer, default: nil, doc: "the Step's Fuel Requirement, if known"
 
   def step_row(assigns) do
     ~H"""
@@ -39,12 +39,13 @@ defmodule FuelPlannerWeb.MissionComponents do
         />
       </div>
       <span
-        id={"step-fuel-#{@step.index}"}
+        id={"fuel-requirement-#{@step.index}"}
         class="mt-2.5 w-28 shrink-0 text-right font-mono text-sm tabular-nums text-base-content/70"
       >
-        {format_fuel(@fuel)}
+        {format_optional_kg(@fuel_requirement)}
       </span>
       <button
+        id={"remove-step-#{@step.index}"}
         type="button"
         name={"#{@form_name}[steps_drop][]"}
         value={@step.index}
@@ -59,7 +60,7 @@ defmodule FuelPlannerWeb.MissionComponents do
   end
 
   @doc "Renders the Total Fuel, or a hint while the mission is incomplete."
-  attr :summary, :any, required: true, doc: "`{:ok, summary}` or `:error`"
+  attr :summary, :map, required: true, doc: "the mission summary, or `nil` while invalid"
 
   def fuel_summary(assigns) do
     ~H"""
@@ -67,10 +68,10 @@ defmodule FuelPlannerWeb.MissionComponents do
       <div class="stat">
         <div class="stat-title">Total Fuel</div>
         <div id="total-fuel" class="stat-value font-mono tabular-nums">
-          {total_fuel(@summary)}
+          {format_optional_kg(@summary && @summary.total_fuel)}
         </div>
-        <div :if={@summary == :error} class="stat-desc">
-          Enter a positive Equipment Mass and complete every Step.
+        <div :if={is_nil(@summary)} class="stat-desc">
+          Enter a positive Equipment Mass and add at least one complete Step.
         </div>
       </div>
     </div>
@@ -78,18 +79,18 @@ defmodule FuelPlannerWeb.MissionComponents do
   end
 
   @doc "Warns, without blocking the calculation, when the Flight Path is discontinuous."
-  attr :summary, :any, required: true, doc: "`{:ok, summary}` or `:error`"
+  attr :summary, :map, required: true, doc: "the mission summary, or `nil` while invalid"
 
   def continuity_warning(assigns) do
     ~H"""
     <div
-      :if={match?({:ok, %{continuity: {:discontinuous, _, _}}}, @summary)}
+      :if={@summary && @summary.continuity != :continuous}
       id="continuity-warning"
       role="alert"
       class="alert alert-warning"
     >
       <.icon name="hero-exclamation-triangle" class="size-5" />
-      <span>{continuity_message(elem(@summary, 1).continuity)}</span>
+      <span>{continuity_message(@summary.continuity)}</span>
     </div>
     """
   end
@@ -107,11 +108,8 @@ defmodule FuelPlannerWeb.MissionComponents do
     digits <> " kg"
   end
 
-  defp format_fuel(nil), do: "—"
-  defp format_fuel(kg), do: format_kg(kg)
-
-  defp total_fuel({:ok, %{total_fuel: kg}}), do: format_kg(kg)
-  defp total_fuel(:error), do: "—"
+  defp format_optional_kg(nil), do: "—"
+  defp format_optional_kg(kg), do: format_kg(kg)
 
   defp continuity_message({:discontinuous, step_number, :repeated_maneuver}) do
     "Step #{step_number} repeats the previous maneuver: launches and landings should alternate."
@@ -123,7 +121,7 @@ defmodule FuelPlannerWeb.MissionComponents do
   end
 
   defp maneuver_options do
-    Enum.map(FlightPath.maneuvers(), &{&1 |> Atom.to_string() |> String.capitalize(), &1})
+    Enum.map(FlightPath.maneuvers(), &{FlightPath.maneuver_name(&1), &1})
   end
 
   defp planet_options, do: Enum.map(Planet.all(), &{Planet.name(&1), &1})

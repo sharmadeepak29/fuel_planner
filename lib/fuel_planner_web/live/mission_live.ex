@@ -24,7 +24,7 @@ defmodule FuelPlannerWeb.MissionLive do
   defp assign_mission(socket, changeset) do
     socket
     |> assign(:form, to_form(changeset, action: :validate))
-    |> assign(:summary, Missions.summarize(changeset))
+    |> assign(:summary, summary_or_nil(Missions.summarize(changeset)))
   end
 
   @impl true
@@ -52,10 +52,22 @@ defmodule FuelPlannerWeb.MissionLive do
         <fieldset class="fieldset mt-4 gap-2">
           <legend class="fieldset-legend text-base">Flight Path</legend>
           <.inputs_for :let={step} field={@form[:steps]}>
-            <.step_row step={step} form_name={@form.name} fuel={step_fuel(@summary, step.index)} />
+            <.step_row
+              step={step}
+              form_name={@form.name}
+              fuel_requirement={fuel_requirement(@summary, step.index)}
+            />
           </.inputs_for>
+          <p
+            :for={error <- @form[:steps].errors}
+            id="empty-flight-path"
+            class="text-sm text-base-content/70"
+          >
+            No Steps yet: {translate_error(error)}.
+          </p>
           <input type="hidden" name={"#{@form.name}[steps_drop][]"} />
           <.button
+            id="add-step"
             type="button"
             name={"#{@form.name}[steps_sort][]"}
             value="new"
@@ -73,8 +85,10 @@ defmodule FuelPlannerWeb.MissionLive do
     """
   end
 
-  defp step_fuel({:ok, %{fuel_requirements: requirements}}, index),
-    do: Enum.at(requirements, index)
+  # Components only need the summary or nothing (while the mission is invalid).
+  defp summary_or_nil({:ok, summary}), do: summary
+  defp summary_or_nil(:error), do: nil
 
-  defp step_fuel(:error, _index), do: nil
+  defp fuel_requirement(nil, _index), do: nil
+  defp fuel_requirement(summary, index), do: Enum.at(summary.fuel_requirements, index)
 end

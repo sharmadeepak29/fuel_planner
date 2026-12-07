@@ -30,7 +30,7 @@ defmodule FuelPlanner.FlightPathTest do
       assert FlightPath.next_step({:land, :moon}) == {:launch, :moon}
     end
 
-    test "after a launch, land somewhere (the destination is the user's choice)" do
+    test "after a launch, land on a Planet the user chooses" do
       assert FlightPath.next_step({:launch, :earth}) == {:land, nil}
     end
 

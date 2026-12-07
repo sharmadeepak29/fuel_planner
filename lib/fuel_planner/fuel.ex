@@ -13,11 +13,12 @@ defmodule FuelPlanner.Fuel do
   @type result :: %{total_fuel: non_neg_integer(), fuel_requirements: [non_neg_integer()]}
 
   @doc """
-  Fuel Requirement for a single Maneuver at a Planet, for a spacecraft of `mass` kg.
+  Fuel Requirement for a single Maneuver at a Planet, when moving `mass` kg
+  (the Equipment Mass plus any fuel carried for later Steps).
   """
   @spec fuel_requirement(FlightPath.maneuver(), Planet.t(), number()) :: non_neg_integer()
   def fuel_requirement(maneuver, planet, mass) do
-    accumulate(maneuver, Planet.gravity(planet), mass, 0)
+    add_additional_fuel(maneuver, Planet.gravity(planet), mass, 0)
   end
 
   @doc """
@@ -37,13 +38,16 @@ defmodule FuelPlanner.Fuel do
     %{total_fuel: total_fuel, fuel_requirements: Enum.reverse(reversed_requirements)}
   end
 
-  defp accumulate(maneuver, gravity, mass, total) do
-    case formula(maneuver, gravity, mass) do
-      fuel when fuel > 0 -> accumulate(maneuver, gravity, fuel, total + fuel)
+  # Adds the fuel for `mass`, then the Additional Fuel to carry that fuel, and
+  # so on until the Additional Fuel is zero or less.
+  defp add_additional_fuel(maneuver, gravity, mass, total) do
+    case base_fuel(maneuver, gravity, mass) do
+      fuel when fuel > 0 -> add_additional_fuel(maneuver, gravity, fuel, total + fuel)
       _no_more_fuel -> total
     end
   end
 
-  defp formula(:launch, gravity, mass), do: floor(mass * gravity * 0.042 - 33)
-  defp formula(:land, gravity, mass), do: floor(mass * gravity * 0.033 - 42)
+  # Fuel to move `mass` through one Maneuver, ignoring the mass of the fuel itself.
+  defp base_fuel(:launch, gravity, mass), do: floor(mass * gravity * 0.042 - 33)
+  defp base_fuel(:land, gravity, mass), do: floor(mass * gravity * 0.033 - 42)
 end

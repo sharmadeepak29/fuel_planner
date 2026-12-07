@@ -27,6 +27,8 @@ defmodule FuelPlanner.Missions.Mission do
     |> validate_number(:equipment_mass, greater_than: 0)
     |> cast_embed(:steps,
       with: step_changeset_fun(attrs),
+      required: true,
+      required_message: "add at least one Step",
       sort_param: :steps_sort,
       drop_param: :steps_drop
     )
