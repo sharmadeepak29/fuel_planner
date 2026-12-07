@@ -10,18 +10,9 @@ defmodule FuelPlannerWeb.Router do
     plug :put_secure_browser_headers
   end
 
-  pipeline :api do
-    plug :accepts, ["json"]
-  end
-
   scope "/", FuelPlannerWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", MissionLive
   end
-
-  # Other scopes may use custom stacks.
-  # scope "/api", FuelPlannerWeb do
-  #   pipe_through :api
-  # end
 end

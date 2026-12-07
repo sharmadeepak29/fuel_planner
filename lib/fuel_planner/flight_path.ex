@@ -39,8 +39,9 @@ defmodule FuelPlanner.FlightPath do
 
   defp discontinuity({maneuver, _}, {maneuver, _}), do: :repeated_maneuver
 
-  defp discontinuity({:land, landed_on}, {:launch, launched_from}) when landed_on != launched_from,
-    do: {:launched_elsewhere, landed_on, launched_from}
+  defp discontinuity({:land, landed_on}, {:launch, launched_from})
+       when landed_on != launched_from,
+       do: {:launched_elsewhere, landed_on, launched_from}
 
   defp discontinuity(_previous, _step), do: nil
 end

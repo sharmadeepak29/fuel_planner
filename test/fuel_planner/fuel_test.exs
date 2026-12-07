@@ -54,7 +54,8 @@ defmodule FuelPlanner.FuelTest do
     end
 
     test "earlier Steps carry the fuel needed for later Steps" do
-      %{fuel_requirements: [first_landing | _]} = Fuel.calculate(28_801, land: :earth, land: :earth)
+      %{fuel_requirements: [first_landing | _]} =
+        Fuel.calculate(28_801, land: :earth, land: :earth)
 
       assert first_landing > Fuel.fuel_requirement(:land, :earth, 28_801)
     end

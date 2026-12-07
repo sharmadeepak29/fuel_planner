@@ -13,8 +13,8 @@ defmodule FuelPlanner.Missions.Step do
 
   @primary_key false
   embedded_schema do
-    field :maneuver, Ecto.Enum, values: FlightPath.maneuvers()
-    field :planet, Ecto.Enum, values: Planet.all()
+    field(:maneuver, Ecto.Enum, values: FlightPath.maneuvers())
+    field(:planet, Ecto.Enum, values: Planet.all())
   end
 
   @doc false
