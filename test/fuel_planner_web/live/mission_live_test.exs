@@ -134,6 +134,18 @@ defmodule FuelPlannerWeb.MissionLiveTest do
     assert total_fuel(view) =~ "—"
   end
 
+  test "explains Steps that need no fuel because the Equipment Mass is too small",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/")
+
+    change(view, mission_params(100, launch: :mars, land: :earth))
+    assert total_fuel(view) =~ format(0)
+    assert has_element?(view, "#zero-fuel-note")
+
+    change(view, mission_params(28_801, @apollo_11))
+    refute has_element?(view, "#zero-fuel-note")
+  end
+
   test "warns about a Discontinuous Flight Path but still shows the Total Fuel", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/")
 

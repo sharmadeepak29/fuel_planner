@@ -73,6 +73,9 @@ defmodule FuelPlannerWeb.MissionComponents do
         <div :if={is_nil(@summary)} class="stat-desc">
           Enter a positive Equipment Mass and add at least one complete Step.
         </div>
+        <div :if={@summary && 0 in @summary.fuel_requirements} id="zero-fuel-note" class="stat-desc">
+          Steps showing 0 kg need no fuel at this mass: each Maneuver only needs fuel once the spacecraft is heavy enough.
+        </div>
       </div>
     </div>
     """
