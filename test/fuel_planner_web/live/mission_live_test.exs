@@ -31,6 +31,24 @@ defmodule FuelPlannerWeb.MissionLiveTest do
     assert view |> element("#total-fuel") |> render() =~ "—"
   end
 
+  test "Step selects show a placeholder prompt that cannot be re-selected once a choice is made",
+       %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/")
+
+    assert has_element?(
+             view,
+             ~s|#mission_steps_0_maneuver option[value=""]:not([disabled])|,
+             "Choose maneuver"
+           )
+
+    assert has_element?(view, ~s|#mission_steps_0_planet option[value=""]|, "Choose planet")
+
+    change(view, mission_params("28801", launch: :earth))
+
+    assert has_element?(view, ~s|#mission_steps_0_maneuver option[value=""][disabled]|)
+    assert has_element?(view, ~s|#mission_steps_0_planet option[value=""][disabled]|)
+  end
+
   test "shows the Total Fuel and per-Step Fuel Requirements for the Apollo 11 mission",
        %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/")

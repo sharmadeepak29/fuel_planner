@@ -207,6 +207,12 @@ defmodule FuelPlannerWeb.CoreComponents do
   end
 
   def input(%{type: "select"} = assigns) do
+    # The prompt is a placeholder, not a value: shown greyed out while nothing is
+    # chosen, and disabled once a choice is made so it cannot be re-selected.
+    # (It stays enabled while selected, as browsers omit fields whose selected
+    # option is disabled from form submissions.)
+    assigns = assign(assigns, :blank?, assigns.value in [nil, ""])
+
     ~H"""
     <div class="fieldset mb-2">
       <label>
@@ -214,11 +220,15 @@ defmodule FuelPlannerWeb.CoreComponents do
         <select
           id={@id}
           name={@name}
-          class={[@class || "w-full select", @errors != [] && (@error_class || "select-error")]}
+          class={[
+            @class || "w-full select",
+            @prompt && @blank? && "text-base-content/50 [&>option]:text-base-content",
+            @errors != [] && (@error_class || "select-error")
+          ]}
           multiple={@multiple}
           {@rest}
         >
-          <option :if={@prompt} value="">{@prompt}</option>
+          <option :if={@prompt} value="" disabled={not @blank?}>{@prompt}</option>
           {Form.options_for_select(@options, @value)}
         </select>
       </label>

@@ -26,14 +26,14 @@ defmodule FuelPlannerWeb.MissionComponents do
         <.input
           field={@step[:maneuver]}
           type="select"
-          prompt="Maneuver…"
+          prompt="Choose maneuver"
           options={maneuver_options()}
           aria-label={"Step #{@step.index + 1} maneuver"}
         />
         <.input
           field={@step[:planet]}
           type="select"
-          prompt="Planet…"
+          prompt="Choose planet"
           options={planet_options()}
           aria-label={"Step #{@step.index + 1} planet"}
         />
