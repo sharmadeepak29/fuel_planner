@@ -8,17 +8,14 @@ defmodule FuelPlanner.Fuel do
   calculation runs from the last Step back to the first.
   """
 
-  alias FuelPlanner.Planet
+  alias FuelPlanner.{FlightPath, Planet}
 
-  @type maneuver :: :launch | :land
-  @type step :: {maneuver(), Planet.t()}
-  @type flight_path :: [step()]
   @type result :: %{total_fuel: non_neg_integer(), fuel_requirements: [non_neg_integer()]}
 
   @doc """
   Fuel Requirement for a single Maneuver at a Planet, for a spacecraft of `mass` kg.
   """
-  @spec fuel_requirement(maneuver(), Planet.t(), number()) :: non_neg_integer()
+  @spec fuel_requirement(FlightPath.maneuver(), Planet.t(), number()) :: non_neg_integer()
   def fuel_requirement(maneuver, planet, mass) do
     accumulate(maneuver, Planet.gravity(planet), mass, 0)
   end
@@ -27,7 +24,7 @@ defmodule FuelPlanner.Fuel do
   Total Fuel and per-Step Fuel Requirements (in Flight Path order) for a
   spacecraft with the given Equipment Mass.
   """
-  @spec calculate(pos_integer(), flight_path()) :: result()
+  @spec calculate(pos_integer(), FlightPath.t()) :: result()
   def calculate(equipment_mass, flight_path) do
     {reversed_requirements, total_fuel} =
       flight_path
