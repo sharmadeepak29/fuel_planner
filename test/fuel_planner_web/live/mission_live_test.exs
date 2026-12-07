@@ -66,13 +66,26 @@ defmodule FuelPlannerWeb.MissionLiveTest do
 
     change(view, %{mission: %{steps_sort: ["0", "1", "2", "3", "new"]}})
     assert has_element?(view, "#step-4")
-    assert view |> element("#total-fuel") |> render() =~ "—"
+    # The new Step is pre-filled as "Launch - Earth", so the total includes it.
+    expected = FuelPlanner.Fuel.calculate(28_801, @apollo_11 ++ [launch: :earth]).total_fuel
+    assert view |> element("#total-fuel") |> render() =~ format(expected)
 
     change(view, %{mission: %{steps_drop: ["4", "0"]}})
     refute has_element?(view, "#step-3")
     # Only land Moon, launch Moon, land Earth remain.
     expected = FuelPlanner.Fuel.calculate(28_801, Enum.drop(@apollo_11, 1)).total_fuel
     assert view |> element("#total-fuel") |> render() =~ format(expected)
+  end
+
+  test "a new Step is pre-filled with the next logical Maneuver and Planet", %{conn: conn} do
+    {:ok, view, _html} = live(conn, ~p"/")
+    change(view, mission_params("28801", launch: :earth, land: :moon))
+
+    change(view, %{mission: %{steps_sort: ["0", "1", "new"]}})
+
+    assert has_element?(view, ~s|#mission_steps_2_maneuver option[value="launch"][selected]|)
+    assert has_element?(view, ~s|#mission_steps_2_planet option[value="moon"][selected]|)
+    refute view |> element("#total-fuel") |> render() =~ "—"
   end
 
   test "an invalid mass shows an error and no total", %{conn: conn} do

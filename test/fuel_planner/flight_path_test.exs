@@ -24,4 +24,19 @@ defmodule FuelPlanner.FlightPathTest do
                {:discontinuous, 3, {:launched_elsewhere, :moon, :mars}}
     end
   end
+
+  describe "next_step/1" do
+    test "after a landing, launch again from the same Planet" do
+      assert FlightPath.next_step({:land, :moon}) == {:launch, :moon}
+    end
+
+    test "after a launch, land somewhere (the destination is the user's choice)" do
+      assert FlightPath.next_step({:launch, :earth}) == {:land, nil}
+    end
+
+    test "without a previous Maneuver, nothing is suggested" do
+      assert FlightPath.next_step(nil) == {nil, nil}
+      assert FlightPath.next_step({nil, :mars}) == {nil, nil}
+    end
+  end
 end

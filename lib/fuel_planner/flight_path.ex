@@ -37,6 +37,17 @@ defmodule FuelPlanner.FlightPath do
     end)
   end
 
+  @doc """
+  Suggests the next Step that keeps a Flight Path continuous, given the last
+  Step so far (or `nil`). Parts that cannot be inferred are `nil`: after a
+  launch the spacecraft could land anywhere.
+  """
+  @spec next_step({maneuver() | nil, Planet.t() | nil} | nil) ::
+          {maneuver() | nil, Planet.t() | nil}
+  def next_step({:land, planet}), do: {:launch, planet}
+  def next_step({:launch, _planet}), do: {:land, nil}
+  def next_step(_no_previous_maneuver), do: {nil, nil}
+
   defp discontinuity({maneuver, _}, {maneuver, _}), do: :repeated_maneuver
 
   defp discontinuity({:land, landed_on}, {:launch, launched_from})

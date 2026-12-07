@@ -51,6 +51,50 @@ defmodule FuelPlanner.MissionsTest do
     end
   end
 
+  describe "adding a Step" do
+    defp add_step_after(steps) do
+      Missions.change_mission(%{
+        "equipment_mass" => "28801",
+        "steps" =>
+          steps |> Enum.with_index() |> Map.new(fn {step, i} -> {to_string(i), step} end),
+        "steps_sort" => Enum.map(0..(length(steps) - 1)//1, &to_string/1) ++ ["new"]
+      })
+    end
+
+    defp last_step(changeset) do
+      changeset |> Ecto.Changeset.apply_changes() |> Map.fetch!(:steps) |> List.last()
+    end
+
+    test "after a landing, the new Step launches from the same Planet" do
+      changeset = add_step_after(Enum.take(@apollo_11_steps, 2))
+
+      assert %{maneuver: :launch, planet: :moon} = last_step(changeset)
+      assert changeset.valid?
+    end
+
+    test "after a launch, the new Step is a landing with the Planet left to choose" do
+      changeset = add_step_after(Enum.take(@apollo_11_steps, 1))
+
+      assert %{maneuver: :land, planet: nil} = last_step(changeset)
+      refute changeset.valid?
+    end
+
+    test "into an empty Flight Path, the new Step is blank" do
+      assert %{maneuver: nil, planet: nil} = last_step(add_step_after([]))
+    end
+
+    test "existing Steps are not changed" do
+      changeset =
+        Missions.change_mission(%{
+          "equipment_mass" => "28801",
+          "steps" => %{"0" => %{"maneuver" => "land", "planet" => "moon"}, "1" => %{}},
+          "steps_sort" => ["0", "1"]
+        })
+
+      assert %{maneuver: nil, planet: nil} = last_step(changeset)
+    end
+  end
+
   describe "summarize/1" do
     test "calculates Total Fuel, per-Step Fuel Requirements and continuity for a valid mission" do
       changeset =
