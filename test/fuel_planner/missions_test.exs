@@ -2,6 +2,7 @@ defmodule FuelPlanner.MissionsTest do
   use ExUnit.Case, async: true
 
   alias FuelPlanner.Missions
+  alias FuelPlanner.Missions.Mission
 
   @apollo_11_steps [
     %{"maneuver" => "launch", "planet" => "earth"},
@@ -26,14 +27,17 @@ defmodule FuelPlanner.MissionsTest do
   describe "change_mission/2" do
     test "accepts a positive whole Equipment Mass and valid Steps" do
       changeset =
-        Missions.change_mission(%{"equipment_mass" => "28801", "steps" => @apollo_11_steps})
+        Missions.change_mission(%Mission{}, %{
+          "equipment_mass" => "28801",
+          "steps" => @apollo_11_steps
+        })
 
       assert changeset.valid?
     end
 
     for mass <- ["0", "-5", "abc", "12.5", ""] do
       test "rejects Equipment Mass #{inspect(mass)}" do
-        changeset = Missions.change_mission(%{"equipment_mass" => unquote(mass)})
+        changeset = Missions.change_mission(%Mission{}, %{"equipment_mass" => unquote(mass)})
 
         assert %{equipment_mass: [_message]} = errors_on(changeset)
       end
@@ -41,14 +45,14 @@ defmodule FuelPlanner.MissionsTest do
 
     test "rejects a Flight Path with no Steps" do
       changeset =
-        Missions.change_mission(%{"equipment_mass" => "1000", "steps_drop" => ["0"]})
+        Missions.change_mission(%Mission{}, %{"equipment_mass" => "1000", "steps_drop" => ["0"]})
 
       assert %{steps: ["add at least one Step"]} = errors_on(changeset)
     end
 
     test "rejects Steps with missing or unknown Maneuvers and Planets" do
       changeset =
-        Missions.change_mission(%{
+        Missions.change_mission(%Mission{}, %{
           "equipment_mass" => "1000",
           "steps" => [%{"maneuver" => "", "planet" => "pluto"}]
         })
@@ -60,7 +64,7 @@ defmodule FuelPlanner.MissionsTest do
 
   describe "adding a Step" do
     defp add_step_after(steps) do
-      Missions.change_mission(%{
+      Missions.change_mission(%Mission{}, %{
         "equipment_mass" => "28801",
         "steps" =>
           steps |> Enum.with_index() |> Map.new(fn {step, i} -> {to_string(i), step} end),
@@ -92,7 +96,7 @@ defmodule FuelPlanner.MissionsTest do
 
     test "existing Steps are not changed" do
       changeset =
-        Missions.change_mission(%{
+        Missions.change_mission(%Mission{}, %{
           "equipment_mass" => "28801",
           "steps" => %{"0" => %{"maneuver" => "land", "planet" => "moon"}, "1" => %{}},
           "steps_sort" => ["0", "1"]
@@ -105,7 +109,10 @@ defmodule FuelPlanner.MissionsTest do
   describe "summarize/1" do
     test "calculates Total Fuel, per-Step Fuel Requirements and continuity for a valid mission" do
       changeset =
-        Missions.change_mission(%{"equipment_mass" => "28801", "steps" => @apollo_11_steps})
+        Missions.change_mission(%Mission{}, %{
+          "equipment_mass" => "28801",
+          "steps" => @apollo_11_steps
+        })
 
       assert {:ok, summary} = Missions.summarize(changeset)
       assert summary.total_fuel == 51_898
@@ -114,7 +121,8 @@ defmodule FuelPlanner.MissionsTest do
     end
 
     test "returns :error while the mission is invalid" do
-      assert Missions.summarize(Missions.change_mission(%{"equipment_mass" => "0"})) == :error
+      assert Missions.summarize(Missions.change_mission(%Mission{}, %{"equipment_mass" => "0"})) ==
+               :error
     end
   end
 end

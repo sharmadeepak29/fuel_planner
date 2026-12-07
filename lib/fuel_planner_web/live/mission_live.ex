@@ -9,22 +9,17 @@ defmodule FuelPlannerWeb.MissionLive do
   import FuelPlannerWeb.MissionComponents
 
   alias FuelPlanner.Missions
+  alias FuelPlanner.Missions.Mission
 
   @impl true
   def mount(_params, _session, socket) do
-    changeset = Missions.change_mission(Missions.new_mission(), %{})
+    changeset = Missions.change_mission(Missions.new_mission())
     {:ok, assign_mission(socket, changeset)}
   end
 
   @impl true
   def handle_event("validate", %{"mission" => params}, socket) do
-    {:noreply, assign_mission(socket, Missions.change_mission(params))}
-  end
-
-  defp assign_mission(socket, changeset) do
-    socket
-    |> assign(:form, to_form(changeset, action: :validate))
-    |> assign(:summary, summary_or_nil(Missions.summarize(changeset)))
+    {:noreply, assign_mission(socket, Missions.change_mission(%Mission{}, params))}
   end
 
   @impl true
@@ -83,6 +78,12 @@ defmodule FuelPlannerWeb.MissionLive do
       <.fuel_summary summary={@summary} />
     </Layouts.app>
     """
+  end
+
+  defp assign_mission(socket, changeset) do
+    socket
+    |> assign(:form, to_form(changeset, action: :validate))
+    |> assign(:summary, summary_or_nil(Missions.summarize(changeset)))
   end
 
   # Components only need the summary or nothing (while the mission is invalid).

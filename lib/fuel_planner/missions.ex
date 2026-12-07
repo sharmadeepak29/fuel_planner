@@ -19,7 +19,7 @@ defmodule FuelPlanner.Missions do
 
   @doc "Builds a changeset for a mission from user input."
   @spec change_mission(Mission.t(), map()) :: Ecto.Changeset.t()
-  def change_mission(mission \\ %Mission{}, attrs) do
+  def change_mission(%Mission{} = mission, attrs \\ %{}) do
     Mission.changeset(mission, attrs)
   end
 

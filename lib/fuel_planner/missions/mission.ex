@@ -15,8 +15,8 @@ defmodule FuelPlanner.Missions.Mission do
 
   @primary_key false
   embedded_schema do
-    field(:equipment_mass, :integer)
-    embeds_many(:steps, Step, on_replace: :delete)
+    field :equipment_mass, :integer
+    embeds_many :steps, Step, on_replace: :delete
   end
 
   @doc false
